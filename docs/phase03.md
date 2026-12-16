@@ -1,0 +1,5 @@
+# Phase 03: hybrid retrieval prototype
+
+Install `pip install -r requirements-rag.txt`. Set POSTGRES_PASSWORD and start `docker compose -f compose.rag.yaml up -d`. Set RAG_DATABASE_URL to the PostgreSQL DSN (URL-encode the password), DB_PATH for the v1 baseline, and distinct DEMO_KEY_ALPHA/BETA. Run `uvicorn app.advanced:app`. First inference downloads BAAI/bge-small-en-v1.5. Use /v2/documents for text, /v2/pdf?title=... with raw PDF bytes, and /v2/query with JSON question and X-API-Key. Use fictional documents only. V1 and V2 stores are independent. V2 deletion, production identity/RLS, reranking, relevance thresholds, grounded generation, OCR and AWS are pending. Exact vector search is intentional for a small dataset; full-text search uses PostgreSQL ranking, not BM25. RRF scores are not confidence. Semantic results may be irrelevant. SQL initialization only runs on a fresh volume.
+
+Local tests before API wiring: 14 passed in 0.81s, 79% statement coverage. PostgreSQL, model downloads and Docker were unavailable; no integration or retrieval-quality claims.

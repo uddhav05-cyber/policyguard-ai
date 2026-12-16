@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: policyguard
+      POSTGRES_USER: policyguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports: ['127.0.0.1:5432:5432']
+    volumes:
+      - ragdata:/var/lib/postgresql/data
+      - ./sql/001_rag.sql:/docker-entrypoint-initdb.d/001_rag.sql:ro
+volumes:
+  ragdata:
