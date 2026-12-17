@@ -84,8 +84,7 @@ class PgIndex:
 
     def search(self, tenant, question, limit=5):
         v = vector_literal(self.encoder([question], query=True)[0])
-        fields = 'id,digest,title,page,offset_chars,content'
         with self.connect() as conn:
-            lexical = conn.execute(f"SELECT {fields} FROM rag_chunks WHERE tenant=%s AND search_vector @@ plainto_tsquery('english',%s) ORDER BY ts_rank_cd(search_vector,plainto_tsquery('english',%s)) DESC,id LIMIT 20", (tenant,question,question)).fetchall()
-            semantic = conn.execute(f'SELECT {fields} FROM rag_chunks WHERE tenant=%s ORDER BY embedding <=> %s::vector,id LIMIT 20', (tenant,v)).fetchall()
+            lexical = conn.execute("SELECT id,digest,title,page,offset_chars,content FROM rag_chunks WHERE tenant=%s AND search_vector @@ plainto_tsquery('english',%s) ORDER BY ts_rank_cd(search_vector,plainto_tsquery('english',%s)) DESC,id LIMIT 20", (tenant,question,question)).fetchall()
+            semantic = conn.execute('SELECT id,digest,title,page,offset_chars,content FROM rag_chunks WHERE tenant=%s ORDER BY embedding <=> %s::vector,id LIMIT 20', (tenant,v)).fetchall()
         return fuse([lexical,semantic])[:limit]

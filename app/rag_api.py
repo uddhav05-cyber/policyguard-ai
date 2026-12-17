@@ -47,3 +47,8 @@ def grounded_answer(q: Query, org: str = Depends(tenant), store: PgIndex = Depen
         return answer(q.question, store.search(org, q.question, limit=20))
     except (OSError, ValueError, KeyError, RuntimeError):
         raise HTTPException(503, 'Local model or retrieval unavailable')
+
+@router.get('/documents')
+def list_indexed_documents(org: str = Depends(tenant), store: PgIndex = Depends(index)):
+    with store.connect() as conn:
+        return conn.execute('SELECT digest, min(title) AS title, count(*) AS chunks FROM rag_chunks WHERE tenant=%s GROUP BY digest ORDER BY min(title), digest', (org,)).fetchall()

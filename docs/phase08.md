@@ -1,0 +1,5 @@
+# Frontend workspace
+
+Run the advanced backend using docs/phase03.md and docs/phase06.md, then open http://127.0.0.1:8000/workspace/. A same-origin vanilla HTML/CSS/JS workspace avoids a Node build and extra hosting for the first student-budget MVP. It is not the previously proposed Next.js stack. Includes responsive navigation, theme switching, document indexing, real document list, evidence search, audit creation and review. Key lives in memory only. No fabricated metrics. Browser, accessibility, mobile and live API tests remain pending. Do not expose publicly with demo authentication.
+
+Previous CI run 50130627281: 36 tests passed, 66% overall coverage, rag.py 89%, grounded.py 83%; lexical Recall@5 0.7143, MRR@5 0.7143, Precision@5 0.1714 on seven answerable synthetic questions; two unanswerable questions returned no results. Mock embeddings in actual PostgreSQL integration. Bandit flagged three medium findings; this change uses literal SQL and a fixed loopback HTTPConnection instead. Updated scan not yet verified. No AWS resources provisioned.
