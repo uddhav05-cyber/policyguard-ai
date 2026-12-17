@@ -27,7 +27,7 @@ def audit(req: AuditRequest, org: str = Depends(tenant), store: PgIndex = Depend
     result = workflow().invoke({"evidence": evidence, "minimum": req.minimum})
     findings = [dict(f, id=str(uuid.uuid4())) for f in result["findings"]]
     record = {"id": str(uuid.uuid4()), "minimum": req.minimum, "findings": findings,
-              "status": "review_required", "scope": "retrieved numeric password statements only"}
+              "status": "review_required" if findings else "no_findings_in_retrieved_scope", "scope": "retrieved numeric password statements only"}
     with db() as conn:
         schema(conn)
         conn.execute("INSERT INTO audit_runs VALUES (?,?,?)", (record["id"], org, json.dumps(record)))

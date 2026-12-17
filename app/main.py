@@ -1,4 +1,4 @@
-import os, re, sqlite3, hashlib, uuid
+import os, re, sqlite3, hashlib, uuid, hmac
 from contextlib import contextmanager
 from fastapi import FastAPI, Header, HTTPException, Depends
 from pydantic import BaseModel, Field
@@ -18,9 +18,11 @@ def db():
 
 def tenant(x_api_key: str = Header(default='')):
     # Local demo only; production must use verified identity and membership.
-    for name in ('alpha','beta'):
-        key = os.getenv('DEMO_KEY_'+name.upper())
-        if key and __import__('hmac').compare_digest(key,x_api_key):
+    keys = {name: os.getenv('DEMO_KEY_'+name.upper(), '') for name in ('alpha','beta')}
+    if not all(keys.values()) or keys['alpha'] == keys['beta']:
+        raise HTTPException(503, 'Demo authentication not configured safely')
+    for name, key in keys.items():
+        if hmac.compare_digest(key.encode(), x_api_key.encode()):
             return name
     raise HTTPException(401,'Invalid API key')
 
