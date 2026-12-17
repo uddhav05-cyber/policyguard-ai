@@ -1,0 +1,2 @@
+-r requirements-rag.txt
+langgraph>=0.2,<2
