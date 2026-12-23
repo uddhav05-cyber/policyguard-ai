@@ -1,24 +1,56 @@
 # PolicyGuard AI
-Local-first enterprise compliance intelligence — phase 02 starter.
+
+Local-first compliance evidence workspace. Index fictional policies, find passages with hybrid retrieval, extract cited answers, and review narrow policy findings.
+
+## What works in the prototype
+
+- FastAPI with tenant-scoped demo keys.
+- PostgreSQL + pgvector, full-text and vector retrieval with reciprocal rank fusion.
+- PDF text extraction, page-aware overlapping chunks and content-hash deduplication.
+- Optional local BGE embeddings, MiniLM reranking and Ollama generation constrained to source quotes.
+- LangGraph password-policy investigation with evidence validation and persisted human review.
+- Responsive browser workspace with document library, evidence search and investigation review.
+- Synthetic retrieval evaluation and GitHub Actions checks.
 
 ## Run locally
-Requires Python 3.12+ or Docker. Copy `.env.example` to `.env`, replace both demo keys with distinct random values, then run `docker compose up --build`. Open http://localhost:8000/docs. Authorize requests by supplying the `X-API-Key` header in each protected endpoint. Upload JSON with `title` and `content`, then query with `question`. Only use fictional documents.
 
-Without Docker: `python -m venv .venv`, activate it, `pip install -r requirements-dev.txt`, set the two DEMO_KEY environment variables, and run `uvicorn app.main:app`. Run tests with `python -m pytest --cov=app`.
+For the advanced API and workspace, follow [Phase 03](docs/phase03.md) and [Phase 06](docs/phase06.md). Configure distinct demo tenant keys, PostgreSQL and the local models. Run `uvicorn app.advanced:app` and open http://127.0.0.1:8000/workspace/. API documentation is at http://127.0.0.1:8000/docs. Only use fictional policies.
 
-## Current architecture
-FastAPI → demo key tenant resolver → SQLite document store → overlapping character chunks → lexical ranking → evidence excerpts. Content hashes prevent duplicate ingestion per tenant. Queries and deletes are scoped by tenant. No model inference or AWS calls occur.
+The older SQLite lexical baseline can still run separately using `docker compose up --build` after configuring `.env`, or `uvicorn app.main:app` after installing requirements and setting the keys. It does not share its documents with v2.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[Browser workspace] --> API[FastAPI / demo tenant resolver]
+    API --> PDF[Text / PDF ingestion]
+    PDF --> PG[(PostgreSQL + pgvector)]
+    API --> RAG[Hybrid retrieval + RRF]
+    PG --> RAG
+    RAG --> RR[Optional reranking]
+    RR --> LLM[Local extractive LLM]
+    LLM --> V[Quote validation]
+    RAG --> G[LangGraph rule inspection + verification]
+    G --> H[Human review]
+    H --> DB[(SQLite audit records)]
+```
 
 ## Verification
-7 tests passed, 100% statement coverage for the current 56-statement starter, on Python 3.13.5. Docker and GitHub Actions configuration were not executed here. Coverage is not evidence of production security or retrieval accuracy.
+
+- `python -m pytest --cov=app --cov=evaluations -ra` (see CI for PostgreSQL service setup).
+- `python -m evaluations.benchmark` (small synthetic lexical benchmark).
+- Browser smoke tests: see [Phase 09](docs/phase09.md).
+- See [GitHub Actions](https://github.com/uddhav05-cyber/policyguard-ai/actions) for actual run results.
+
+The prior backend CI run passed tests, Ruff and Bandit; dependency scanning failed on Starlette. Browser tests use API fixtures and are not proof of real model or database performance. Full real-model evaluation, production authentication and deployment are not complete. No AWS resources have been created.
 
 ## Roadmap
-1. PostgreSQL/pgvector, migrations and document versions.
-2. PDF parsing and robust chunk metadata.
-3. Embeddings, full-text search, fusion, reranking and grounded LLM generation.
-4. Compliance findings, evidence validation and human review.
-5. Evaluation datasets, adversarial tests, observability and AWS adapters.
-6. Terraform deployment after verifying free plan eligibility and cost.
+
+1. Resolve dependency vulnerabilities and validate full browser-to-backend workflows.
+2. Measure actual retrieval quality, reranking and grounded generation on a larger labelled dataset.
+3. Improve review history, document lifecycle, authorization and observability.
+4. Add AWS storage/inference adapters and infrastructure-as-code after checking cost and student credit eligibility.
 
 ## Limitations
-SQLite is a deliberate lightweight bootstrap, not the final database. Demo static keys are not production authentication. Lexical retrieval is a baseline, not advanced RAG. No UI beyond API docs; no PDF ingestion, AWS deployment, or compliance decisions yet. Do not use with confidential documents or expose publicly.
+
+Demo static keys are not production authentication. Exact vector search is intended for a small dataset. Grounded excerpts are not proof of relevance or truth. The audit only checks retrieved numeric password statements against a user-defined benchmark; it is not a legal or compliance assessment. No confidential documents or public deployment.
