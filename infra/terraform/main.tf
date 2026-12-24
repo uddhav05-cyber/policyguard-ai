@@ -1,5 +1,5 @@
 locals {
-  bucket_arn  = "arn:aws:s3:::${var.bucket_name}"
+  bucket_arn = "arn:aws:s3:::${var.bucket_name}"
   source_arns = [
     "${local.bucket_arn}/policyguard/alpha/*",
     "${local.bucket_arn}/policyguard/beta/*",
