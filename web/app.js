@@ -181,6 +181,10 @@ form("query", async(s,d) => {
   parent.replaceChildren();
   parent.classList.remove("empty");
   $("search-summary").textContent = rows.length+" "+(d.get("mode")==="answer"?"verified citations":"retrieved passages · relevance not guaranteed");
+  if (result.inference) {
+    const m = result.inference;
+    $("search-summary").textContent += " · "+m.provider+" · "+m.latency_ms+" ms inference · "+(m.input_tokens ?? "—")+" input / "+(m.output_tokens ?? "—")+" output tokens";
+  }
   if (result.answer) entry(parent,"Grounded excerpts","Exact source quotes",result.answer);
   if (!rows.length) resetResults("evidence",result.status==="insufficient_evidence"?"Insufficient evidence for a grounded answer.":"No evidence returned.");
   for (const row of rows) entry(parent,row.title,"Page "+row.page+(row.offset_chars===undefined?"":" · Character "+row.offset_chars),row.quote??row.content);

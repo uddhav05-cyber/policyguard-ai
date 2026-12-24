@@ -11,6 +11,7 @@ Local-first compliance evidence workspace. Index fictional policies, find passag
 - LangGraph password-policy investigation with evidence validation and persisted human review.
 - Responsive browser workspace with document library, evidence search and investigation review.
 - Synthetic retrieval evaluation and GitHub Actions checks.
+- Optional Bedrock Converse model adapter, shared quote validator, per-request inference telemetry and a fixed-evidence comparison runner; see [Phase 11](docs/phase11.md).
 - Optional S3 original-source archive (off by default), with restricted IAM policy example; see [Phase 10](docs/phase10.md).
 
 ## Run locally
@@ -30,7 +31,7 @@ flowchart LR
     API --> RAG[Hybrid retrieval + RRF]
     PG --> RAG
     RAG --> RR[Optional reranking]
-    RR --> LLM[Local extractive LLM]
+    RR --> LLM[Ollama or opt-in Bedrock]
     LLM --> V[Quote validation]
     RAG --> G[LangGraph rule inspection + verification]
     G --> H[Human review]
@@ -51,7 +52,7 @@ The earlier CI run passed tests, Ruff and Bandit; dependency scanning failed on 
 1. Resolve dependency vulnerabilities and validate full browser-to-backend workflows.
 2. Measure actual retrieval quality, reranking and grounded generation on a larger labelled dataset.
 3. Improve review history, document lifecycle, authorization and observability.
-4. Validate the optional S3 adapter against a budget-approved account, then add infrastructure-as-code and an opt-in Bedrock adapter.
+4. Validate the optional S3 adapter against a budget-approved account, then validate the opt-in Bedrock adapter and add infrastructure-as-code.
 
 ## Limitations
 

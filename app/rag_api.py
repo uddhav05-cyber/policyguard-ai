@@ -58,7 +58,7 @@ def grounded_answer(q: Query, org: str = Depends(tenant), store: PgIndex = Depen
     try:
         return answer(q.question, store.search(org, q.question, limit=20))
     except (OSError, ValueError, KeyError, RuntimeError):
-        raise HTTPException(503, 'Local model or retrieval unavailable')
+        raise HTTPException(503, 'Configured model or retrieval unavailable')
 
 @router.get('/documents')
 def list_indexed_documents(org: str = Depends(tenant), store: PgIndex = Depends(index)):

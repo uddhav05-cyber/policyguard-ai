@@ -1,2 +1,2 @@
-# Optional S3 adapter; not required for local mode.
+# Optional S3 and Bedrock adapters; not required for local mode.
 boto3>=1.36,<2
