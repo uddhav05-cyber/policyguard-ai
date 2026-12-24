@@ -12,6 +12,7 @@ Local-first compliance evidence workspace. Index fictional policies, find passag
 - Responsive browser workspace with document library, evidence search and investigation review.
 - Synthetic retrieval evaluation and GitHub Actions checks.
 - Optional Bedrock Converse model adapter, shared quote validator, per-request inference telemetry and a fixed-evidence comparison runner; see [Phase 11](docs/phase11.md).
+- Terraform configuration and mock-plan guardrail tests for private S3 and restricted IAM policies; see [Phase 12](docs/phase12.md).
 - Optional S3 original-source archive (off by default), with restricted IAM policy example; see [Phase 10](docs/phase10.md).
 
 ## Run locally
@@ -52,7 +53,7 @@ The earlier CI run passed tests, Ruff and Bandit; dependency scanning failed on 
 1. Resolve dependency vulnerabilities and validate full browser-to-backend workflows.
 2. Measure actual retrieval quality, reranking and grounded generation on a larger labelled dataset.
 3. Improve review history, document lifecycle, authorization and observability.
-4. Validate the optional S3 adapter against a budget-approved account, then validate the opt-in Bedrock adapter and add infrastructure-as-code.
+4. Validate the optional S3 adapter against a budget-approved account, validate the opt-in Bedrock adapter, and review the Terraform plan before any approved provisioning.
 
 ## Limitations
 

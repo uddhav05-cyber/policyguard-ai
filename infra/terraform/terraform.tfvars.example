@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars only after budget review. This example creates nothing.
+enable_resources = false
+aws_region       = "ap-south-1"
+# aws_account_id = "123456789012"
+# bucket_name    = "your-unique-private-policyguard-demo"
+bedrock_invoke_resource_arns = []
