@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements-dev.txt 'psycopg[binary]>=3.2,<4' 'PyMuPDF>=1.24,<2' 'langgraph>=0.2,<2'
+      - run: pip install -r requirements-dev.txt -r requirements-aws.txt 'psycopg[binary]>=3.2,<4' 'PyMuPDF>=1.24,<2' 'langgraph>=0.2,<2'
       - run: python -c "import os, psycopg; from pathlib import Path; c=psycopg.connect(os.environ['TEST_RAG_DATABASE_URL'],autocommit=True); c.execute(Path('sql/001_rag.sql').read_text()); c.close()"
       - run: python -m pytest --cov=app --cov=evaluations -ra
       - run: python -m evaluations.benchmark
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install ruff bandit pip-audit -r requirements-dev.txt
+      - run: pip install ruff bandit pip-audit -r requirements-dev.txt -r requirements-aws.txt
       - run: ruff check --select E9,F63,F7,F82 app evaluations tests
       - run: bandit -r app evaluations -ll
       - run: pip-audit
@@ -54,3 +54,4 @@ jobs:
       - run: pip install 'playwright>=1.51,<2'
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_workspace.py
+

@@ -11,6 +11,7 @@ Local-first compliance evidence workspace. Index fictional policies, find passag
 - LangGraph password-policy investigation with evidence validation and persisted human review.
 - Responsive browser workspace with document library, evidence search and investigation review.
 - Synthetic retrieval evaluation and GitHub Actions checks.
+- Optional S3 original-source archive (off by default), with restricted IAM policy example; see [Phase 10](docs/phase10.md).
 
 ## Run locally
 
@@ -25,6 +26,7 @@ flowchart LR
     UI[Browser workspace] --> API[FastAPI / demo tenant resolver]
     API --> PDF[Text / PDF ingestion]
     PDF --> PG[(PostgreSQL + pgvector)]
+    PDF -. Optional original bytes .-> S3[(Amazon S3)]
     API --> RAG[Hybrid retrieval + RRF]
     PG --> RAG
     RAG --> RR[Optional reranking]
@@ -42,15 +44,16 @@ flowchart LR
 - Browser smoke tests: see [Phase 09](docs/phase09.md).
 - See [GitHub Actions](https://github.com/uddhav05-cyber/policyguard-ai/actions) for actual run results.
 
-The prior backend CI run passed tests, Ruff and Bandit; dependency scanning failed on Starlette. Browser tests use API fixtures and are not proof of real model or database performance. Full real-model evaluation, production authentication and deployment are not complete. No AWS resources have been created.
+The earlier CI run passed tests, Ruff and Bandit; dependency scanning failed on Starlette. Phase 10 updates FastAPI/Starlette constraints; consult CI for remediation status. Browser tests use API fixtures and are not proof of real model or database performance. Full real-model evaluation, production authentication and deployment are not complete. No AWS resources have been created.
 
 ## Roadmap
 
 1. Resolve dependency vulnerabilities and validate full browser-to-backend workflows.
 2. Measure actual retrieval quality, reranking and grounded generation on a larger labelled dataset.
 3. Improve review history, document lifecycle, authorization and observability.
-4. Add AWS storage/inference adapters and infrastructure-as-code after checking cost and student credit eligibility.
+4. Validate the optional S3 adapter against a budget-approved account, then add infrastructure-as-code and an opt-in Bedrock adapter.
 
 ## Limitations
 
 Demo static keys are not production authentication. Exact vector search is intended for a small dataset. Grounded excerpts are not proof of relevance or truth. The audit only checks retrieved numeric password statements against a user-defined benchmark; it is not a legal or compliance assessment. No confidential documents or public deployment.
+

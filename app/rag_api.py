@@ -2,6 +2,7 @@ import os
 from fastapi import APIRouter, Depends, HTTPException, Request
 from app.main import tenant, Query
 from app.rag import PgIndex, pdf_pages
+from app.archive import ArchiveUnavailable, configured_archive
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix='/v2')
@@ -16,9 +17,20 @@ def index():
         raise HTTPException(503,'RAG database not configured')
     return PgIndex(dsn)
 
+def ingest_source(store, org, title, pages, source, media_type):
+    if not title.strip() or not any(page.strip() for page in pages):
+        raise HTTPException(422, 'Empty title or document')
+    try:
+        archived = configured_archive().put(org, source, media_type)
+    except ArchiveUnavailable:
+        raise HTTPException(503, 'Source archive unavailable')
+    result = store.ingest(org, title, pages)
+    # Archive object digest is independent from the extracted-pages digest.
+    return dict(result, archive=archived) if archived is not None else result
+
 @router.post('/documents')
 def ingest(doc: TextDocument, org: str = Depends(tenant), store: PgIndex = Depends(index)):
-    return store.ingest(org,doc.title,[doc.content])
+    return ingest_source(store, org, doc.title, [doc.content], doc.content.encode("utf-8"), "text/plain")
 
 @router.post('/pdf')
 async def ingest_pdf(request: Request, title: str, org: str = Depends(tenant), store: PgIndex = Depends(index)):
@@ -34,7 +46,7 @@ async def ingest_pdf(request: Request, title: str, org: str = Depends(tenant), s
         pages = await run_in_threadpool(pdf_pages, bytes(data))
     except (ValueError, RuntimeError):
         raise HTTPException(422,'Invalid or unsupported PDF')
-    return await run_in_threadpool(store.ingest,org,title,pages)
+    return await run_in_threadpool(ingest_source, store, org, title, pages, bytes(data), "application/pdf")
 
 @router.post('/query')
 def query(q: Query, org: str = Depends(tenant), store: PgIndex = Depends(index)):
@@ -52,3 +64,4 @@ def grounded_answer(q: Query, org: str = Depends(tenant), store: PgIndex = Depen
 def list_indexed_documents(org: str = Depends(tenant), store: PgIndex = Depends(index)):
     with store.connect() as conn:
         return conn.execute('SELECT digest, min(title) AS title, count(*) AS chunks FROM rag_chunks WHERE tenant=%s GROUP BY digest ORDER BY min(title), digest', (org,)).fetchall()
+
